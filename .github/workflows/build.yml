@@ -20,10 +20,20 @@ jobs:
           submodules: recursive
           fetch-depth: 1
 
-      - name: Update media3 submodule to 1.11.1
+      - name: Update outdated submodules to Telegram 13.4
         run: |
-          git -C TMessagesProj_Modules/media fetch --depth 1 origin telegram-v1.11.1-ffmpeg
-          git -C TMessagesProj_Modules/media checkout FETCH_HEAD
+          update_sub() {
+            echo "Updating $1 -> $2"
+            git -C "$1" fetch --depth 1 origin "$2"
+            git -C "$1" checkout FETCH_HEAD
+          }
+          update_sub TMessagesProj_Modules/media 393837e1b6f2591d0fa943c176fefeb5952955ad
+          update_sub TMessagesProj/jni/third_party/absl d9b93ccc244c39cb02fc9a3413dbeeed0ac95e70
+          update_sub TMessagesProj/jni/tlottie 59164037c284f877c75b9b791d2cdd098b4352a9
+          update_sub TMessagesProj/jni/third_party/dav1d 6c7bee685677fd997a431302be4fea8ea4017606
+          update_sub TMessagesProj/jni/third_party/ffmpeg 74e4393595cf2b5857f0da925c4e0dd74ea306e5
+          update_sub TMessagesProj/jni/third_party/openh264 1bca62311e447fd9c39fc93de2c4b96cd5ce971c
+          update_sub TMessagesProj/jni/third_party/libyuv 1e2e3a35993609da1d89ac170b907719d555f4b3
 
       - name: JDK 17
         uses: actions/setup-java@v4
@@ -42,8 +52,8 @@ jobs:
           path: |
             TMessagesProj/.cxx
             TMessagesProj/build/intermediates/cxx
-          key: cxx-${{ runner.os }}-${{ hashFiles('TMessagesProj/jni/**/CMakeLists.txt') }}
-          restore-keys: cxx-${{ runner.os }}-
+          key: cxx-230-${{ runner.os }}-${{ hashFiles('TMessagesProj/jni/**/CMakeLists.txt') }}
+          restore-keys: cxx-230-${{ runner.os }}-
 
       - name: Python 3.11
         uses: actions/setup-python@v5
