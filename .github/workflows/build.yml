@@ -20,6 +20,11 @@ jobs:
           submodules: recursive
           fetch-depth: 1
 
+      - name: Update media3 submodule to 1.11.1
+        run: |
+          git -C TMessagesProj_Modules/media fetch --depth 1 origin telegram-v1.11.1-ffmpeg
+          git -C TMessagesProj_Modules/media checkout FETCH_HEAD
+
       - name: JDK 17
         uses: actions/setup-java@v4
         with:
