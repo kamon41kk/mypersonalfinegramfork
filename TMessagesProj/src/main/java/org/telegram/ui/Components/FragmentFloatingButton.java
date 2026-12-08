@@ -77,7 +77,12 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
 
         ScaleStateListAnimator.apply(this);
         if (!isSubButton) {
-            setOutlineProvider(ViewOutlineProviderImpl.BOUNDS_OVAL);
+            setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, android.graphics.Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(16));
+                }
+            });
             setTranslationZ(dpf2(0.5f));
         }
 
@@ -196,27 +201,30 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
                 setBackground(themedBackground = Theme.createInsetRoundRectDrawable(themedBackgroundPressedColor = pressedColor, rad, dp(6)));
             }
         } else {
-            final int iconColor = Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider);
-            if (iconColor != themedIconColor || !themedIconColorSet) {
-                themedIconColor = iconColor;
+            final boolean dark = resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark();
+            final int accent = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
+            final int surface = Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider);
+            final int container = ColorUtils.blendARGB(accent, surface, dark ? 0.6f : 0.75f);
+            final int onContainer = dark ? ColorUtils.blendARGB(accent, 0xFFFFFFFF, 0.6f) : ColorUtils.blendARGB(accent, 0xFF000000, 0.45f);
+            final int pressedColor = ColorUtils.blendARGB(container, onContainer, 0.12f);
+            if (onContainer != themedIconColor || !themedIconColorSet) {
+                themedIconColor = onContainer;
                 themedIconColorSet = true;
-                imageView.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
+                imageView.setColorFilter(onContainer, PorterDuff.Mode.SRC_IN);
             }
-            progressView.setProgressColor(Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider));
-            final int color = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
-            final int pressedColor = Theme.getColor(Theme.key_featuredStickers_addButtonPressed, resourcesProvider);
+            progressView.setProgressColor(onContainer);
             if (recolorBackground) {
-                if (color != themedBackgroundColor || pressedColor != themedBackgroundPressedColor) {
-                    themedBackgroundColor = color;
+                if (container != themedBackgroundColor || pressedColor != themedBackgroundPressedColor) {
+                    themedBackgroundColor = container;
                     themedBackgroundPressedColor = pressedColor;
-                    Theme.setSelectorDrawableColor(themedBackground, color, false);
+                    Theme.setSelectorDrawableColor(themedBackground, container, false);
                     Theme.setSelectorDrawableColor(themedBackground, pressedColor, true);
                     themedBackground.invalidateSelf();
                 }
             } else {
-                themedBackgroundColor = color;
+                themedBackgroundColor = container;
                 themedBackgroundPressedColor = pressedColor;
-                setBackground(themedBackground = Theme.createSimpleSelectorCircleDrawable(dp(48), color, pressedColor));
+                setBackground(themedBackground = Theme.createSimpleSelectorRoundRectDrawable(dp(16), container, pressedColor));
             }
         }
     }
@@ -230,7 +238,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
     }
 
     public static FrameLayout.LayoutParams createDefaultLayoutParams() {
-        return LayoutHelper.createFrame(48, 48,
+        return LayoutHelper.createFrame(56, 56,
                 (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.BOTTOM,
                 20, 0, 20, 14);
     }
