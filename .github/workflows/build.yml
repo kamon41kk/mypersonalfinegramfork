@@ -22,10 +22,19 @@ jobs:
 
       - name: Update outdated submodules to Telegram 13.4
         run: |
+          set -e
           update_sub() {
-            echo "Updating $1 -> $2"
-            git -C "$1" fetch --depth 1 origin "$2"
-            git -C "$1" checkout FETCH_HEAD
+            local dir="$1"
+            local sha="$2"
+            local url
+            url=$(git -C "$dir" config --get remote.origin.url)
+            echo "Updating $dir -> $sha ($url)"
+            rm -rf "$dir"
+            mkdir -p "$dir"
+            git -C "$dir" init -q
+            git -C "$dir" remote add origin "$url"
+            git -C "$dir" fetch --depth 1 origin "$sha"
+            git -C "$dir" checkout -q FETCH_HEAD
           }
           update_sub TMessagesProj_Modules/media 393837e1b6f2591d0fa943c176fefeb5952955ad
           update_sub TMessagesProj/jni/third_party/absl d9b93ccc244c39cb02fc9a3413dbeeed0ac95e70
